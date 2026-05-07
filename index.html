@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#3B6D11">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Fraisage β">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Fraisage β</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;1,9..144,300&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f6f7f2;
+  --surface: #ffffff;
+  --border: #d2d6c4;
+  --accent: #3B6D11;
+  --accent-dim: #2a5009;
+  --text: #191c12;
+  --muted: #787e68;
+  --blue: #185FA5;
+  --green-bg: #eef6e4;
+  --blue-bg: #e8f1fb;
+  --ok: #3B6D11;
+  --warn: #9a6800;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 6px 32px;
+}
+
+.container { width: 100%; max-width: 640px; }
+
+header { margin-bottom: 14px; }
+
+.logo {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(2rem, 7vw, 3rem);
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.logo span {
+  color: var(--accent);
+  font-style: italic;
+  font-weight: 300;
+}
+
+.subtitle {
+  margin-top: 8px;
+  font-size: 0.63rem;
+  color: var(--muted);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 14px 12px;
+  margin-bottom: 8px;
+}
+
+.section-label {
+  font-size: 0.61rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* Beta card */
+.btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto 1fr 1fr;
+  gap: 6px;
+  width: 100%;
+  align-items: center;
+}
+
+.abtn {
+  height: 46px;
+  font-size: 14px;
+  font-family: 'DM Mono', monospace;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 3px;
+  border: 1px solid;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, transform 0.1s;
+  white-space: nowrap;
+}
+
+.abtn:active { transform: scale(.94); }
+
+.bp { color: var(--accent); border-color: var(--accent); }
+.bp:hover { background: var(--green-bg); }
+.bm { color: var(--blue); border-color: var(--blue); }
+.bm:hover { background: var(--blue-bg); }
+
+.beta-wrap { position: relative; flex-shrink: 0; }
+
+.beta-inp {
+  width: 100px;
+  font-size: 28px;
+  font-weight: 500;
+  font-family: 'DM Mono', monospace;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 6px 24px 6px 6px;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.beta-inp::-webkit-inner-spin-button,
+.beta-inp::-webkit-outer-spin-button { -webkit-appearance: none; }
+.beta-inp[type=number] { -moz-appearance: textfield; }
+
+.beta-inp:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(59,109,17,.12);
+}
+
+.deg-suffix {
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 24px;
+  font-weight: 400;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.beta-dm {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  margin: 6px 0 8px;
+  letter-spacing: 0.04em;
+}
+
+.slider-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+input[type=range] { width: 100%; accent-color: var(--accent); margin-top: 12px; }
+
+/* Results grid */
+.results-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.res-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--border);
+  border-radius: 0 0 4px 4px;
+  padding: 12px 10px;
+}
+
+.res-card.blue { border-top-color: var(--blue); }
+.res-card.green { border-top-color: var(--accent); }
+
+.coul-val {
+  font-size: 30px;
+  font-weight: 500;
+  font-family: 'DM Mono', monospace;
+  line-height: 1.1;
+}
+
+.coul-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 8px;
+  line-height: 1.85;
+}
+
+.pm-plus { color: var(--accent); }
+.pm-minus { color: var(--blue); }
+.pm-zero { color: var(--muted); }
+
+/* Angle réel */
+.angle-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.angle-sub-label {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.res-big {
+  font-size: 22px;
+  font-weight: 500;
+  font-family: 'DM Mono', monospace;
+}
+
+.res-small {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.ok { color: var(--ok); }
+.warn { color: var(--warn); }
+
+/* Tabs */
+.head-toggle { display: flex; border: 1px solid var(--border); border-radius: 3px; overflow: hidden; margin-bottom: 12px; }
+.head-btn { flex: 1; padding: 11px; font-size: 13px; border: none; background: transparent; color: var(--muted); cursor: pointer; font-family: 'DM Mono', monospace; letter-spacing: 0.04em; transition: all 0.15s; }
+.head-btn.active { background: var(--accent); color: #fff; font-weight: 500; }
+.tab-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 10px;
+  font-size: 12px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: all 0.15s;
+}
+
+.tab-btn + .tab-btn { border-left: 1px solid var(--border); }
+
+.tab-btn.active {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 500;
+}
+
+/* Formula block */
+.fblock {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 2.1;
+}
+
+.fblock span { color: var(--text); }
+.fblock strong { color: var(--text); font-weight: 500; font-size: 13px; }
+
+/* Table */
+table.ref {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-family: 'DM Mono', monospace;
+  table-layout: fixed;
+}
+
+table.ref th {
+  background: var(--bg);
+  color: var(--muted);
+  font-weight: 500;
+  padding: 8px 4px;
+  border: 1px solid var(--border);
+  text-align: center;
+  position: sticky;
+  top: 0;
+  font-size: 12px;
+}
+
+table.ref td {
+  padding: 8px 4px;
+  border: 1px solid var(--border);
+  text-align: center;
+}
+
+table.ref tr.hi td {
+  background: var(--green-bg);
+  color: var(--accent);
+  font-weight: 500;
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="logo">Fraiseuse Universelle Huré <span>&beta;</span></div>
+    <div class="subtitle">Calcul d'angle broche &middot; Méthode deux coupes</div>
+  </header>
+
+  <!-- Angle broche -->
+  <div class="card">
+    <div class="section-label">Angle broche &beta;</div>
+    <div class="btn-row">
+      <button class="abtn bm" id="mm1">&minus;1&deg;</button>
+      <button class="abtn bm" id="mm01">&minus;0.1&deg;</button>
+      <div class="beta-wrap">
+        <input class="beta-inp" type="number" id="beta" min="0" max="90" step="0.1" value="45" inputmode="decimal">
+        <span class="deg-suffix">&deg;</span>
+      </div>
+      <button class="abtn bp" id="pm01">+0.1&deg;</button>
+      <button class="abtn bp" id="pm1">+1&deg;</button>
+    </div>
+    <div class="beta-dm" id="beta-dm"></div>
+    <input type="range" min="0" max="900" step="1" id="slider">
+    <div class="slider-labels">
+      <span>0&deg;</span><span>15&deg;</span><span>30&deg;</span><span>45&deg;</span><span>60&deg;</span><span>75&deg;</span><span>90&deg;</span>
+    </div>
+  </div>
+
+  <!-- Toggle tête gauche / droite -->
+  <div class="head-toggle">
+    <button class="head-btn active" id="btn-left" onclick="setHead('left')">T&ecirc;te &agrave; gauche &nbsp; y&#x2081; &nbsp; 360&minus;x&#x2081;</button>
+    <button class="head-btn" id="btn-right" onclick="setHead('right')">T&ecirc;te &agrave; droite &nbsp; 360&minus;y&#x2081; &nbsp; x&#x2081;</button>
+  </div>
+
+  <!-- Coulisses -->
+  <div class="results-grid">
+    <div class="res-card blue">
+      <div class="section-label" id="lbl-y1">y<sub>1</sub> inclin&eacute;e</div>
+      <div class="coul-val" id="y1-pm">&#8212;</div>
+      <div class="coul-sub" id="y1-sub">&#8212;</div>
+    </div>
+    <div class="res-card green">
+      <div class="section-label" id="lbl-x1">x<sub>1</sub> verticale</div>
+      <div class="coul-val" id="x1-pm">&#8212;</div>
+      <div class="coul-sub" id="x1-sub">&#8212;</div>
+    </div>
+  </div>
+
+  <!-- Angle réel -->
+  <div class="card">
+    <div class="section-label">Angle r&eacute;el obtenu</div>
+    <div class="angle-grid">
+      <div>
+        <div class="angle-sub-label">&beta; obtenu</div>
+        <div class="res-big" id="beta-res-deg">&#8212;</div>
+        <div class="res-small" id="beta-res-dm">&#8212;</div>
+      </div>
+      <div>
+        <div class="angle-sub-label">&eacute;cart</div>
+        <div class="res-big" id="ecart-deg">&#8212;</div>
+        <div class="res-small" id="ecart-dm">&#8212;</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calcul / Tableau / Verniers -->
+  <div class="card">
+    <div class="tab-bar">
+      <button class="tab-btn active" id="btn-calc" onclick="showTab('calc')">Calcul</button>
+      <button class="tab-btn" id="btn-table" onclick="showTab('table')">Tableau</button>
+      <button class="tab-btn" id="btn-vern" onclick="showTab('vern')">Verniers</button>
+    </div>
+    <div style="font-size:11px;color:var(--muted);border:1px solid var(--border);border-radius:3px;padding:8px 10px;margin-bottom:14px;line-height:1.8">
+      <b style="color:var(--text)">Rappel &mdash; minute d&apos;angle</b><br>
+      1&prime; = 1/60&deg; &asymp; <b>0.0167&deg;</b><br>
+      1&deg; = 60&prime; &nbsp;&nbsp; 30&prime; = 0.5&deg; &nbsp;&nbsp; 5&prime; &asymp; 0.083&deg;<br>
+      Pr&eacute;cision arrondi 5&prime; : &eacute;cart max &asymp; 2.5&prime; &asymp; 0.042&deg;
+    </div>
+    <div id="pane-calc">
+      <div class="fblock" id="formula-block">&#8212;</div>
+    </div>
+    <div id="pane-table" style="display:none">
+      <div id="table-scroll" style="max-height:340px;overflow-y:auto;border-radius:3px;border:1px solid var(--border)">
+        <table class="ref">
+          <thead><tr>
+            <th style="width:16%">&beta;</th>
+            <th style="width:34%">y<sub>1</sub></th>
+            <th style="width:34%">x<sub>1</sub></th>
+          </tr></thead>
+          <tbody id="ref-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="pane-vern" style="display:none">
+      <div style="margin-bottom:14px">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px" id="lbl-vny">y<sub>1</sub> &mdash; coulisse inclin&eacute;e</div>
+        <div id="vny"></div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px" id="lbl-vnx">x<sub>1</sub> &mdash; coulisse verticale</div>
+        <div id="vnx"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+var D="\u00B0",M="'",MINUS="\u2212";
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function r(x,n){return parseFloat(x.toFixed(n));}
+function dmFmt(deg){
+  return pmFmtPlain(Math.round(deg*60));
+}
+function cenFmt(deg){
+  var d=Math.floor(deg),c=Math.round((deg-d)*100);
+  if(c>=100)return cenFmt(d+1);
+  return d+D+String(c).padStart(2,"0");
+}
+function round5(deg){
+  var tot=((Math.round(deg*60/5)*5) % 21600 + 21600) % 21600;
+  return{str:pmFmtPlain(tot),deg:tot/60,m:tot};
+}
+function pmFmt(m){
+  m=((m%21600)+21600)%21600;
+  var d=Math.floor(m/60),min=m%60;
+  if(min===0) return d+D+"<span class='pm-zero'> 00'<\/span>";
+  if(min<=30)  return d+D+" <span class='pm-plus'>+"+min+M+"<\/span>";
+  return (d+1)+D+" <span class='pm-minus'>"+MINUS+(60-min)+M+"<\/span>";
+}
+function ecartDm(deg){
+  var s=deg>=0?"+":MINUS;
+  return s+pmFmtPlain(Math.round(Math.abs(deg)*60));
+}
+function calcA(beta){
+  var b=beta*Math.PI/180,cosB=Math.cos(b);
+  var cosY=clamp(2*cosB-1,-1,1),y1=Math.acos(cosY)*180/Math.PI;
+  var tanH=Math.tan(b/2),x1=tanH>=1?0:Math.acos(clamp(tanH,-1,1))*180/Math.PI;
+  return{y1:y1,x1:x1,cosB:cosB,cosY:cosY,tanH:tanH};
+}
+function buildTable(beta){
+  var ib=Math.round(beta),html="";
+  for(var b=1;b<=90;b++){
+    var a=calcA(b),y1r=round5(a.y1),x1r=round5(a.x1);
+    var cYr=Math.cos(y1r.deg*Math.PI/180);
+    var bY=Math.acos(clamp((1+cYr)/2,-1,1))*180/Math.PI;
+    var cXr=Math.cos(x1r.deg*Math.PI/180),sXr=Math.sin(x1r.deg*Math.PI/180);
+    var bX=Math.acos(clamp(sXr*sXr/(1+cXr*cXr),-1,1))*180/Math.PI;
+    var hi=b===ib?"hi":"";
+    html+="<tr class='"+hi+"' onclick='setBeta("+b+")' style='cursor:pointer'>"+
+      "<td>"+b+D+"<\/td>"+
+      "<td>"+r(a.y1,3)+D+" <small style='color:#787e68'>("+dmFmt(a.y1)+")<\/small><\/td>"+
+      "<td>"+r(a.x1,3)+D+" <small style='color:#787e68'>("+dmFmt(a.x1)+")<\/small><\/td>"+
+    "<\/tr>";
+  }
+  document.getElementById('ref-body').innerHTML=html;
+  var hiRow=document.querySelector('#ref-body tr.hi');
+  if(hiRow){
+    var container=document.getElementById('table-scroll');
+    var rowTop=hiRow.offsetTop;
+    var rowH=hiRow.offsetHeight;
+    var cH=container.clientHeight;
+    if(rowTop<container.scrollTop || rowTop+rowH>container.scrollTop+cH){
+      container.scrollTop=rowTop-cH/2+rowH/2;
+    }
+  }
+}
+function showTab(t){
+  document.getElementById('pane-calc').style.display=t==='calc'?'block':'none';
+  document.getElementById('pane-table').style.display=t==='table'?'block':'none';
+  document.getElementById('pane-vern').style.display=t==='vern'?'block':'none';
+  document.getElementById('btn-calc').className='tab-btn'+(t==='calc'?' active':'');
+  document.getElementById('btn-table').className='tab-btn'+(t==='table'?' active':'');
+  document.getElementById('btn-vern').className='tab-btn'+(t==='vern'?' active':'');
+  if(t==='table') buildTable(parseFloat(document.getElementById('beta').value)||0);
+  if(t==='vern') { var b=parseFloat(document.getElementById('beta').value)||0; var av=calcA(b),y1v=round5(av.y1),x1v=round5(av.x1); var dY=headSide==='left'?y1v:round5(360-y1v.deg); var dX=headSide==='left'?round5(360-x1v.deg):x1v; drawVernier('vny',dY.deg); drawVernier('vnx',dX.deg); }
+}
+window.showTab=showTab;
+function setBeta(val){
+  document.getElementById('beta').value=val;
+  compute();
+  showTab('calc');
+}
+window.setBeta=setBeta;
+var headSide='left';
+function setHead(s){
+  headSide = s;
+  document.getElementById('btn-left').className = 'head-btn' + (s === 'left' ? ' active' : '');
+  document.getElementById('btn-right').className = 'head-btn' + (s === 'right' ? ' active' : '');
+  compute();
+}
+window.setHead = setHead;
+function angFmt(deg){ return r(deg,4)+D+" ("+pmFmtPlain(Math.round(deg*60))+")"; }
+function pmFmtPlain(m){
+  m=((m%21600)+21600)%21600;
+  var d=Math.floor(m/60), min=m%60;
+  if(min===0) return d+D+"00'";
+  if(min<=30)  return d+D+"+"+min+"'";
+  return (d+1)+D+"\u2212"+(60-min)+"'";
+}
+function compute(){
+  var beta=clamp(parseFloat(document.getElementById('beta').value)||0,0,90);
+  document.getElementById('slider').value=Math.round(beta*10);
+  document.getElementById('beta-dm').textContent="= "+r(beta,3)+D+" ("+dmFmt(beta)+")";
+  var a=calcA(beta),y1r=round5(a.y1),x1r=round5(a.x1);
+
+  // Transformation selon position de la tête
+  var dispY, dispX, exactY, exactX;
+  if (headSide === 'left') {
+    dispY = y1r; exactY = a.y1;
+    dispX = round5(360 - x1r.deg); exactX = 360 - a.x1;
+    document.getElementById('lbl-y1').innerHTML = 'y<sub>1</sub> inclin&eacute;e';
+    document.getElementById('lbl-x1').innerHTML = '360&deg;&minus;x<sub>1</sub> verticale';
+  } else {
+    dispY = round5(360 - y1r.deg); exactY = 360 - a.y1;
+    dispX = x1r; exactX = a.x1;
+    document.getElementById('lbl-y1').innerHTML = '360&deg;&minus;y<sub>1</sub> inclin&eacute;e';
+    document.getElementById('lbl-x1').innerHTML = 'x<sub>1</sub> verticale';
+  }
+
+  document.getElementById('y1-pm').innerHTML=pmFmt(dispY.m);
+  document.getElementById('y1-sub').innerHTML=
+    "choisi : "+r(y1r.deg,3)+D+" ("+pmFmtPlain(y1r.m)+")<br>"+
+    "exact : "+angFmt(a.y1);
+
+  document.getElementById('x1-pm').innerHTML=pmFmt(dispX.m);
+  document.getElementById('x1-sub').innerHTML=
+    "choisi : "+r(x1r.deg,3)+D+" ("+pmFmtPlain(x1r.m)+")<br>"+
+    "exact : "+angFmt(a.x1);
+
+  var cYr=Math.cos(y1r.deg*Math.PI/180);
+  var bY=Math.acos(clamp((1+cYr)/2,-1,1))*180/Math.PI;
+  var cXr=Math.cos(x1r.deg*Math.PI/180),sXr=Math.sin(x1r.deg*Math.PI/180);
+  var bX=Math.acos(clamp(sXr*sXr/(1+cXr*cXr),-1,1))*180/Math.PI;
+  var betaC=(bY+bX)/2,ecart=betaC-beta;
+
+  document.getElementById('beta-res-deg').textContent=r(betaC,4)+D+" ("+dmFmt(betaC)+")";
+  document.getElementById('beta-res-dm').textContent="";
+  var eEl=document.getElementById('ecart-deg');
+  var eDm=document.getElementById('ecart-dm');
+  var ok=Math.abs(ecart*60)<=3;
+  eEl.textContent=(ecart>=0?"+":"")+r(ecart,4)+D+" ("+ecartDm(ecart)+")";
+  eEl.className='res-big '+(ok?'ok':'warn');
+  eDm.textContent="";
+
+  var sp="<span>",ep="<\/span>";
+  var sinX=Math.sin(x1r.deg*Math.PI/180),cosX=Math.cos(x1r.deg*Math.PI/180);
+  var cosB_x=sinX*sinX/(1+cosX*cosX);
+  document.getElementById('formula-block').innerHTML=
+    sp+"cos(y\u2081) = 2\u00B7cos(\u03B2)\u22121"+ep+"<br>"+
+    "= 2\u00D7"+r(a.cosB,4)+"\u22121 = "+r(a.cosY,4)+"<br>"+
+    "y\u2081 = arccos("+r(a.cosY,4)+") = <b>"+angFmt(a.y1)+"<\/b><br><br>"+
+    sp+"cos(x\u2081) = tan(\u03B2/2)"+ep+"<br>"+
+    "= tan("+r(beta/2,2)+D+") = "+r(a.tanH,4)+"<br>"+
+    "x\u2081 = arccos("+r(a.tanH,4)+") = <b>"+angFmt(a.x1)+"<\/b><br><br>"+
+    sp+"cos(\u03B2) depuis y\u2081 = (1+cos(y\u2081))/2"+ep+"<br>"+
+    "= (1+"+r(cYr,4)+")/2 = "+r((1+cYr)/2,4)+"<br>"+
+    "\u03B2 = arccos("+r((1+cYr)/2,4)+") = <b>"+angFmt(bY)+"<\/b><br><br>"+
+    sp+"cos(\u03B2) depuis x\u2081 = sin\u00B2(x\u2081)/(1+cos\u00B2(x\u2081))"+ep+"<br>"+
+    "= "+r(sinX*sinX,4)+"/(1+"+r(cosX*cosX,4)+") = "+r(cosB_x,4)+"<br>"+
+    "\u03B2 = arccos("+r(cosB_x,4)+") = <b>"+angFmt(bX)+"<\/b><br><br>"+
+    "<strong>\u03B2 combin\u00E9 = ("+r(bY,3)+D+"+"+r(bX,3)+D+")/2<br>= "+r(betaC,4)+D+" ("+dmFmt(betaC)+")<\/strong>";
+
+  if(document.getElementById('pane-table').style.display!=='none')buildTable(beta);
+  if(document.getElementById('pane-vern').style.display!=='none'){
+    drawVernier('vny', dispY.deg);
+    drawVernier('vnx', dispX.deg);
+  }
+  // Mettre à jour les labels vernier selon la tête
+  var lblVny = document.getElementById('lbl-vny');
+  var lblVnx = document.getElementById('lbl-vnx');
+  if(lblVny) lblVny.innerHTML = headSide==='left' ? 'y<sub>1</sub> &mdash; coulisse inclin&eacute;e' : '360&deg;&minus;y<sub>1</sub> &mdash; coulisse inclin&eacute;e';
+  if(lblVnx) lblVnx.innerHTML = headSide==='left' ? '360&deg;&minus;x<sub>1</sub> &mdash; coulisse verticale' : 'x<sub>1</sub> &mdash; coulisse verticale';
+}
+
+function drawVernier(id, angleRounded) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  // PPD = px par degre sur la regle du haut
+  // BPM = px par minute sur le vernier du bas
+  // Relation physique : 30' vernier = 6° top => BPM = 11*PPD/60
+  var W = 300, PPD = 20, BPM = 11 * PPD / 60;
+  var totalM = Math.round(angleRounded * 60);
+  var deg = Math.floor(totalM / 60), min = totalM % 60;
+  var ang = totalM / 60;
+  var IX = W / 2;
+  var topOrig = IX - ang * PPD;
+
+  // Coincidences : (min + 11*m) % 60 === 0
+  var coinMs = [];
+  for (var m = -30; m <= 30; m += 5) {
+    if (((min + 11 * m) % 60 + 60) % 60 === 0) coinMs.push(m);
+  }
+  // min=30 donne ±30 : garder uniquement +30 (cohérent avec l'affichage "+30'")
+  if (coinMs.length > 1) coinMs = coinMs.filter(function(v){ return v >= 0; });
+  var TY = 2, TH = 36, gap = 8, BH = 32;
+  var BY = TY + TH + gap;
+  var bSpan = 30 * BPM; // px
+  var bL = IX - bSpan, bR = IX + bSpan;
+  var H = BY + BH + 18;
+  var uid = id.replace(/\W/g, '');
+  var s = [];
+
+  s.push('<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;border-radius:3px">');
+  s.push('<defs>');
+  s.push('<clipPath id="ct' + uid + '"><rect x="0" y="' + TY + '" width="' + W + '" height="' + TH + '"/></clipPath>');
+  s.push('<clipPath id="cb' + uid + '"><rect x="' + bL.toFixed(1) + '" y="' + BY + '" width="' + (bR - bL).toFixed(1) + '" height="' + BH + '"/></clipPath>');
+  s.push('</defs>');
+
+  // === REGLE DU HAUT (mobile) : traits aux degres entiers, labels tous les 2 degres ===
+  s.push('<rect x="0" y="' + TY + '" width="' + W + '" height="' + TH + '" fill="#2a2a24" rx="2"/>');
+  var d0 = Math.floor((0 - topOrig) / PPD) - 1;
+  var d1 = Math.ceil((W - topOrig) / PPD) + 1;
+  for (var a = d0; a <= d1; a++) {
+    var x = (topOrig + a * PPD).toFixed(2);
+    var xf = parseFloat(x);
+    if (xf < -4 || xf > W + 4) continue;
+    s.push('<line x1="' + x + '" y1="' + (TY + TH) + '" x2="' + x + '" y2="' + (TY + TH - 20) + '" stroke="#a8a690" stroke-width="1.5" clip-path="url(#ct' + uid + ')"/>');
+    if (a % 2 === 0) {
+      s.push('<text x="' + x + '" y="' + (TY + 11) + '" text-anchor="middle" fill="#d0cfb8" font-size="9" font-family="monospace" font-weight="bold" clip-path="url(#ct' + uid + ')">' + a + '\u00B0</text>');
+    }
+  }
+  // Surlignage + label degre de coincidence sur le haut
+  for (var ci = 0; ci < coinMs.length; ci++) {
+    var m = coinMs[ci];
+    var cx = (IX + m * BPM).toFixed(1), cxf = parseFloat(cx);
+    var topDeg = Math.round(ang + 11 * m / 60);
+    s.push('<rect x="' + (cxf - 5) + '" y="' + TY + '" width="10" height="' + TH + '" fill="rgba(255,195,0,0.22)" clip-path="url(#ct' + uid + ')"/>');
+    s.push('<line x1="' + cx + '" y1="' + (TY + TH) + '" x2="' + cx + '" y2="' + TY + '" stroke="#d4a800" stroke-width="2" clip-path="url(#ct' + uid + ')"/>');
+    s.push('<text x="' + cx + '" y="' + (TY + TH - 22) + '" text-anchor="middle" fill="#f0c000" font-size="9" font-family="monospace" font-weight="bold" clip-path="url(#ct' + uid + ')">' + topDeg + '\u00B0</text>');
+  }
+  // Fondu bords
+  s.push('<rect x="0" y="' + TY + '" width="16" height="' + TH + '" fill="rgba(12,12,8,0.75)" clip-path="url(#ct' + uid + ')"/>');
+  s.push('<rect x="' + (W - 16) + '" y="' + TY + '" width="16" height="' + TH + '" fill="rgba(12,12,8,0.75)" clip-path="url(#ct' + uid + ')"/>');
+  s.push('<rect x="0.5" y="' + (TY + 0.5) + '" width="' + (W - 1) + '" height="' + (TH - 1) + '" fill="none" stroke="#4a4a42" stroke-width="1"/>');
+
+  // === VERNIER DU BAS (fixe) : marks tous les 5', labels 0/10/20/30 ===
+  s.push('<rect x="' + bL.toFixed(1) + '" y="' + BY + '" width="' + (bR - bL).toFixed(1) + '" height="' + BH + '" fill="#34342c" rx="2"/>');
+  for (var mi = -30; mi <= 30; mi += 5) {
+    var bx = (IX + mi * BPM).toFixed(2);
+    var isZ = mi === 0, is10 = mi % 10 === 0;
+    var bh2 = isZ ? BH * 0.78 : is10 ? BH * 0.55 : BH * 0.33;
+    s.push('<line x1="' + bx + '" y1="' + BY + '" x2="' + bx + '" y2="' + (BY + bh2).toFixed(1) + '" stroke="' + (isZ ? '#e0dfc8' : '#9a9882') + '" stroke-width="' + (isZ ? 2.2 : 1) + '" clip-path="url(#cb' + uid + ')"/>');
+    if (isZ || Math.abs(mi) === 10 || Math.abs(mi) === 20 || Math.abs(mi) === 30) {
+      s.push('<text x="' + bx + '" y="' + (BY + BH - 2) + '" text-anchor="middle" fill="#b8b6a0" font-size="9" font-family="monospace" clip-path="url(#cb' + uid + ')">' + (isZ ? '0' : Math.abs(mi) + "'") + '</text>');
+    }
+  }
+  // Surlignage coincidences sur le bas + label minute explicite
+  for (var ci = 0; ci < coinMs.length; ci++) {
+    var m = coinMs[ci];
+    var cx = (IX + m * BPM).toFixed(1), cxf = parseFloat(cx);
+    var mLbl = m === 0 ? "0'" : (m > 0 ? '+' + m + "'" : '\u2212' + Math.abs(m) + "'");
+    s.push('<rect x="' + (cxf - 5) + '" y="' + BY + '" width="10" height="' + BH + '" fill="rgba(255,195,0,0.22)" clip-path="url(#cb' + uid + ')"/>');
+    s.push('<line x1="' + cx + '" y1="' + BY + '" x2="' + cx + '" y2="' + (BY + BH * 0.78).toFixed(1) + '" stroke="#d4a800" stroke-width="2" clip-path="url(#cb' + uid + ')"/>');
+    s.push('<text x="' + cx + '" y="' + (BY + BH - 2) + '" text-anchor="middle" fill="#f0c000" font-size="9" font-family="monospace" font-weight="bold" clip-path="url(#cb' + uid + ')">' + mLbl + '</text>');
+  }
+  s.push('<rect x="' + bL.toFixed(1) + '" y="' + BY + '" width="' + (bR - bL).toFixed(1) + '" height="' + BH + '" fill="none" stroke="#4a4a42" stroke-width="1"/>');
+
+  // === INDICE ROUGE (fixe, centre = 0 du vernier) ===
+  s.push('<line x1="' + IX + '" y1="' + (TY - 1) + '" x2="' + IX + '" y2="' + (BY + BH + 1) + '" stroke="#cc2000" stroke-width="1.2" stroke-dasharray="3,2"/>');
+  // Lecture en format pmFmt (même affichage que les coulisses)
+  var rdgMin = totalM % 60;
+  var rdgDeg = Math.floor(totalM / 60);
+  var rdg;
+  if(rdgMin === 0) rdg = rdgDeg + '\u00B0' + "00'";
+  else if(rdgMin <= 30) rdg = rdgDeg + '\u00B0+' + rdgMin + "'";
+  else rdg = (rdgDeg+1) + '\u00B0\u2212' + (60-rdgMin) + "'";
+  s.push('<text x="' + IX + '" y="' + (BY + BH + 14) + '" text-anchor="middle" fill="#cc2000" font-size="11" font-family="monospace" font-weight="bold">' + rdg + '</text>');
+  s.push('</svg>');
+  el.innerHTML = s.join('');
+}
+document.getElementById('beta').addEventListener('input',compute);
+document.getElementById('slider').addEventListener('input',function(){
+  document.getElementById('beta').value=(parseInt(this.value)/10).toFixed(1);compute();
+});
+[['pm1',1],['mm1',-1],['pm01',.1],['mm01',-.1]].forEach(function(p){
+  document.getElementById(p[0]).addEventListener('click',function(){
+    document.getElementById('beta').value=r(clamp(parseFloat(document.getElementById('beta').value)+p[1],0,90),1);
+    compute();
+  });
+});
+compute();
+</script>
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('./sw.js');
+  });
+}
+</script>
+</body>
+</html>
